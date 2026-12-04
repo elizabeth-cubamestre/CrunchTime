@@ -1,4 +1,4 @@
-# CrunchRadar 📡
+# CrunchTime 📡
 
 **See your deadline crunch before it hits.**
 
@@ -41,7 +41,7 @@ Tasks are sorted by due date. Starting today, each task's hours are placed into 
 - Keeping the app useful with zero setup
 
 ## What I learned
-(Write 2–3 honest sentences here: for example, what you learned about scheduling logic, accessibility, or shipping a prototype under time pressure.)
+I learned how important it is to think beyond just making a schedule and actually account for the time someone has available. One of the biggest challenges was handling deadlines that simply couldn't fit within a student's daily study limit, while still giving useful suggestions instead of just showing an error. I also learned a lot about accessibility and how to make information easy to understand at a glance, as this product is intended for students and is to be used as an organized suggestion of workflow. 
 
 ## Limitations and next steps
 - Assumes your hour estimates are accurate
@@ -49,7 +49,7 @@ Tasks are sorted by due date. Starting today, each task's hours are placed into 
 - Next: calendar export (.ics), recurring tasks, task priorities, and learning from estimated vs. actual time
 
 ## Credits and disclosure
-- Built during the hackathon period by YOUR NAME(S).
-- Code written with assistance from Claude (Anthropic), then reviewed and tested by the team.
+- Built during the hackathon period by Elizabeth Cuba Mestre
+- Code written with assistance from Claude (Anthropic), then reviewed and tested by me.
 - No third-party libraries, datasets, or assets were used.
 - No personal data or credentials are included.
