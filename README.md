@@ -1,11 +1,11 @@
 # CrunchTime 📡
 
-**See your deadline crunch before it hits.**
+**See the crunch before it hits.**
 
 Built for LaunchPad Hacks 2026 (Hack4TodayOrg).
 
-**Live demo:** https://YOUR-USERNAME.github.io/crunchradar/
-**Demo video:** YOUR-VIDEO-LINK
+**Live demo:** https://elizabeth-cubamestre.github.io/CrunchTime/
+**Demo video:** https://youtu.be/6z43ggnMx6I
 
 ## The problem
 Students track assignments in lists, which hide the days when too many deadlines pile up. Most only notice they're behind when it's too late to fix it.
@@ -15,7 +15,7 @@ High school and college students juggling multiple courses, exams, and projects.
 
 ## What it does
 1. You enter tasks, due dates, and estimated hours, plus how many hours you can study per day.
-2. CrunchRadar schedules the work using **earliest-deadline-first** within your daily limit.
+2. CrunchTime schedules the work using **earliest-deadline-first** within your daily limit.
 3. A **14-day heatmap** shows workload: green (comfortable), yellow (near your limit), red (over your limit).
 4. If a task **cannot fit** before its deadline, it tells you how many hours are left over and suggests fixes: start earlier, ask for an extension, or raise your daily hours.
 5. A **day-by-day plan** can be copied as plain text.
