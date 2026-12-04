@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CrunchRadar – see your deadline crunch before it hits</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f3f6f4;--surface:#fff;--ink:#14231d;--muted:#566860;--line:#cfd9d3;--accent:#0b6b4f;--ok:#cfe8dc;--warm:#f6dfa6;--hot:#f0a99a;--hotink:#7a1d0e;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1815;--surface:#17231f;--ink:#e6f0eb;--muted:#9bb0a7;--line:#2c3d37;--accent:#5fd1a4;--ok:#1f4a3b;--warm:#6b5513;--hot:#7d2a1b;--hotink:#ffd6cc;}}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font:700 2rem/1.15 Georgia,"Times New Roman",serif;margin:.2em 0 .1em}
+h2{font:700 1.15rem/1.3 Georgia,serif;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 18px;max-width:60ch}
+section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;font-size:.85rem;color:var(--muted);gap:3px}
+input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:0}
+button{font:inherit;font-weight:600;padding:9px 14px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:var(--surface);cursor:pointer}
+button.ghost{background:transparent;color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tasks{list-style:none;padding:0;margin:12px 0 0}
+.tasks li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.tasks .x{padding:3px 9px}
+.status{font-weight:700;padding:10px 12px;border-radius:8px;margin-bottom:12px}
+.s-ok{background:var(--ok)}.s-warm{background:var(--warm)}.s-hot{background:var(--hot);color:var(--hotink)}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cell{border-radius:8px;padding:6px 4px;text-align:center;min-height:62px;border:1px solid var(--line)}
+.cell b{display:block;font-size:1.15rem}.cell small{color:inherit;opacity:.8}
+.c0{background:var(--surface)}.c1{background:var(--ok)}.c2{background:var(--warm)}.c3{background:var(--hot);color:var(--hotink)}
+.legend{font-size:.85rem;color:var(--muted);margin-top:8px}
+.day{border-top:1px solid var(--line);padding:8px 0}
+.day h3{margin:0 0 4px;font-size:1rem}
+.day ul{margin:0;padding-left:20px}
+.warn{color:var(--hotink);background:var(--hot);padding:2px 8px;border-radius:5px;font-size:.85rem}
+.tip{border-left:4px solid var(--accent);padding:4px 12px;margin:6px 0}
+@media(max-width:520px){.cell small{display:none}.cell{min-height:52px}h1{font-size:1.6rem}}
+@media(prefers-reduced-motion:no-preference){.cell{transition:transform .15s}.cell:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<main>
+<h1>CrunchRadar</h1>
+<p class="sub">Enter your deadlines and how long each will take. CrunchRadar spreads the work across your days, shows where the crunch will hit, and tells you what to move now.</p>
+
+<section aria-labelledby="add">
+<h2 id="add">1. Add your deadlines</h2>
+<div class="row">
+<label>Task<input id="name" placeholder="Physics lab report" maxlength="60"></label>
+<label>Due date<input id="due" type="date"></label>
+<label>Hours needed<input id="hrs" type="number" min="0.5" step="0.5" value="4" style="width:100px"></label>
+<button id="add-btn">Add task</button>
+<button id="sample" class="ghost">Load example semester crunch</button>
+<button id="clear" class="ghost">Clear all</button>
+</div>
+<div class="row" style="margin-top:12px">
+<label>Hours you can study per day<input id="cap" type="number" min="1" max="16" step="0.5" value="4" style="width:150px"></label>
+</div>
+<ul class="tasks" id="tasks" aria-live="polite"></ul>
+</section>
+
+<section aria-labelledby="radar">
+<h2 id="radar">2. Your crunch radar</h2>
+<div id="status" role="status"></div>
+<div class="heat" id="heat" role="list" aria-label="Hours planned per day"></div>
+<p class="legend">Green: comfortable. Yellow: near your limit. Red: over your daily limit.</p>
+<div id="tips"></div>
+</section>
+
+<section aria-labelledby="plan">
+<h2 id="plan">3. Day-by-day plan</h2>
+<div class="row"><button id="copy" class="ghost">Copy plan as text</button><span id="copied" class="legend" role="status"></span></div>
+<div id="days"></div>
+</section>
+
+<p class="legend">Limits: the plan assumes your hour estimates are right and uses earliest-deadline-first scheduling. Your data stays in your browser. Built for LaunchPad Hacks 2026.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let tasks=[];
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmt=d=>d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+function load(){try{const v=localStorage.getItem("crunchradar");if(v)tasks=JSON.parse(v)||[]}catch(e){}}
+function save(){try{localStorage.setItem("crunchradar",JSON.stringify(tasks))}catch(e){}}
+
+function schedule(){
+  const cap=Math.max(1,parseFloat($("cap").value)||4), t0=today();
+  const load={}, plan={}, issues=[];
+  const sorted=[...tasks].sort((a,b)=>a.due.localeCompare(b.due));
+  for(const t of sorted){
+    let left=t.hrs; const due=parse(t.due);
+    const span=Math.max(0,Math.round((due-t0)/864e5));
+    for(let i=0;i<=span&&left>0;i++){
+      const k=iso(addDays(t0,i)); load[k]=load[k]||0;
+      const room=Math.max(0,cap-load[k]); const use=Math.min(room,left);
+      if(use>0){load[k]+=use;left-=use;(plan[k]=plan[k]||[]).push({n:t.name,h:use})}
+    }
+    if(left>0){
+      const k=iso(due<t0?t0:due); load[k]=(load[k]||0)+left;
+      (plan[k]=plan[k]||[]).push({n:t.name,h:left,over:true});
+      issues.push({t,over:left,late:due<t0});
+    }
+  }
+  return {cap,t0,load,plan,issues};
+}
+
+function render(){
+  $("tasks").innerHTML=tasks.length?"":"<li>No tasks yet. Add one above or load the example.</li>";
+  tasks.forEach((t,i)=>{const li=document.createElement("li");
+    li.innerHTML=`<span><b></b> · due ${fmt(parse(t.due))} · ${t.hrs}h</span>`;
+    li.querySelector("b").textContent=t.name;
+    const b=document.createElement("button");b.className="ghost x";b.textContent="Remove";b.setAttribute("aria-label","Remove "+t.name);
+    b.onclick=()=>{tasks.splice(i,1);save();render()};li.appendChild(b);$("tasks").appendChild(li)});
+  const {cap,t0,load,plan,issues}=schedule();
+  const total=tasks.reduce((a,t)=>a+t.hrs,0);
+  const st=$("status");
+  if(!tasks.length){st.className="status s-ok";st.textContent="Add a task to see your radar."}
+  else if(issues.length){st.className="status s-hot";st.textContent=`Crunch warning: ${issues.length} task${issues.length>1?"s":""} cannot fit within ${cap}h/day before the deadline.`}
+  else if(Object.values(load).some(v=>v>=cap*0.9)){st.className="status s-warm";st.textContent=`Tight but doable: ${total}h planned, some days are at your limit.`}
+  else{st.className="status s-ok";st.textContent=`You're clear: ${total}h planned and every day stays under your limit.`}
+  const heat=$("heat");heat.innerHTML="";
+  for(let i=0;i<14;i++){const d=addDays(t0,i),k=iso(d),h=load[k]||0;
+    const c=h===0?0:h>cap+0.01?3:h>=cap*0.9?2:1;
+    const el=document.createElement("div");el.className="cell c"+c;el.setAttribute("role","listitem");
+    el.setAttribute("aria-label",`${fmt(d)}: ${h} hours planned`);
+    el.innerHTML=`<small>${d.toLocaleDateString(undefined,{weekday:"short"})} ${d.getDate()}</small><b>${h?+h.toFixed(1):"–"}</b><small>${h?"hrs":"free"}</small>`;
+    heat.appendChild(el)}
+  const tips=$("tips");tips.innerHTML="";
+  issues.forEach(({t,over,late})=>{const p=document.createElement("div");p.className="tip";
+    p.textContent=late?`"${t.name}" is already past due. Contact your instructor about an extension.`:
+    `"${t.name}": ${+over.toFixed(1)}h will not fit. Start earlier, ask for an extension, or raise your daily hours by about ${Math.ceil(over/Math.max(1,Math.round((parse(t.due)-t0)/864e5)+1)*2)/2}h.`;
+    tips.appendChild(p)});
+  const days=$("days");days.innerHTML="";
+  Object.keys(plan).sort().forEach(k=>{const d=parse(k),div=document.createElement("div");div.className="day";
+    const h3=document.createElement("h3");h3.textContent=`${fmt(d)} · ${+(load[k]).toFixed(1)}h`;div.appendChild(h3);
+    const ul=document.createElement("ul");
+    plan[k].forEach(p=>{const li=document.createElement("li");li.textContent=`${p.n}: ${+p.h.toFixed(1)}h `;
+      if(p.over){const w=document.createElement("span");w.className="warn";w.textContent="over limit";li.appendChild(w)}ul.appendChild(li)});
+    div.appendChild(ul);days.appendChild(div)});
+  if(!Object.keys(plan).length)days.textContent="Your plan will appear here.";
+}
+
+$("add-btn").onclick=()=>{
+  const name=$("name").value.trim(),due=$("due").value,hrs=parseFloat($("hrs").value);
+  if(!name||!due||!(hrs>0)){$("name").focus();alert&&0;$("status").className="status s-hot";$("status").textContent="Enter a task name, a due date, and hours greater than 0.";return}
+  tasks.push({name,due,hrs});$("name").value="";save();render();$("name").focus()};
+$("clear").onclick=()=>{tasks=[];save();render()};
+$("sample").onclick=()=>{const t=today(),f=n=>iso(addDays(t,n));
+  tasks=[{name:"Calculus problem set",due:f(2),hrs:5},{name:"Physics lab report",due:f(3),hrs:6},
+  {name:"History essay draft",due:f(4),hrs:7},{name:"CS project milestone",due:f(5),hrs:9},{name:"Chemistry midterm prep",due:f(6),hrs:8},{name:"Group presentation",due:f(10),hrs:5}];
+  save();render()};
+$("copy").onclick=()=>{const {load,plan}=schedule();
+  const txt=Object.keys(plan).sort().map(k=>fmt(parse(k))+" ("+(+load[k].toFixed(1))+"h)\n"+plan[k].map(p=>" - "+p.n+": "+(+p.h.toFixed(1))+"h").join("\n")).join("\n\n");
+  const done=ok=>{$("copied").textContent=ok?"Plan copied.":"Copy blocked by the browser. Select the plan text manually."};
+  try{navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false))}catch(e){done(false)}};
+$("cap").oninput=render;
+$("due").min=iso(today());
+load();render();
+</script>
+</body>
+</html>
